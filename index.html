@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Farming Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #d7f2e3, #e3f0ff);
+        min-height: 100vh;
+      }
+      .sidebar {
+        background: linear-gradient(180deg, #2a5298, #1e3c72);
+        height: 100vh;
+        padding: 20px;
+        color: #fff;
+        border-radius: 20px;
+        position: sticky;
+        top: 0;
+      }
+      .sidebar .nav-link {
+        color: #fff;
+        margin: 8px 0;
+        font-weight: 500;
+        border-radius: 12px;
+        padding: 10px 15px;
+      }
+      .sidebar .nav-link.active {
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .card-custom {
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        margin-bottom: 20px;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      .card-custom:hover {
+        transform: scale(1.05);
+      }
+      .highlight {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #1e3c72;
+      }
+      .alert-custom {
+        border-radius: 16px;
+        background: rgba(255, 200, 200, 0.7);
+        backdrop-filter: blur(12px);
+        padding: 15px;
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-2 sidebar">
+          <h4 class="mb-4">🌱 SmartFarm</h4>
+          <ul class="nav flex-column">
+            <li><a class="nav-link active" href="#">Dashboard</a></li>
+            <li><a class="nav-link" href="#">Sensor</a></li>
+            <li><a class="nav-link" href="#">Grafik</a></li>
+            <li><a class="nav-link" href="#">Irigasi</a></li>
+            <li><a class="nav-link" href="#">Cuaca</a></li>
+            <li><a class="nav-link" href="#">Keuangan</a></li>
+            <li><a class="nav-link" href="#">Pengaturan</a></li>
+          </ul>
+        </div>
+
+        <div class="col-10 p-4">
+          <h3 class="mb-4">Welcome back, Farmer 👩‍🌾</h3>
+
+          <div class="alert-custom">
+            ⚠️ Peringatan: pH air turun drastis kemarin malam (6.4). Periksa
+            nutrisi segera!
+          </div>
+
+          <div class="row">
+            <div class="col-md-3">
+              <div
+                class="card-custom"
+                data-bs-toggle="modal"
+                data-bs-target="#chartModal"
+                onclick="loadChart('Kelembaban Tanah', [50,55,52,54,53,56,54], '%')"
+              >
+                <h6>Kelembaban Tanah</h6>
+                <p class="highlight">54%</p>
+                <small>Status: Normal</small>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div
+                class="card-custom"
+                data-bs-toggle="modal"
+                data-bs-target="#chartModal"
+                onclick="loadChart('Suhu Air', [24,25,25,26,27,25,26], '°C')"
+              >
+                <h6>Suhu Air</h6>
+                <p class="highlight">25°C</p>
+                <small>Status: Ideal</small>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div
+                class="card-custom"
+                data-bs-toggle="modal"
+                data-bs-target="#chartModal"
+                onclick="loadChart('pH Air', [7.0,7.1,7.2,7.0,6.9,6.8,6.4], '')"
+              >
+                <h6>pH Air</h6>
+                <p class="highlight">6.8</p>
+                <small>Status: Asam</small>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div
+                class="card-custom"
+                data-bs-toggle="modal"
+                data-bs-target="#chartModal"
+                onclick="loadChart('TDS', [380,400,390,395,405,410,400], 'ppm')"
+              >
+                <h6>TDS</h6>
+                <p class="highlight">400 ppm</p>
+                <small>Status: Tinggi</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-custom">
+            <h6>🚰 Status Irigasi</h6>
+            <p>Mode: <strong>Otomatis</strong></p>
+            <p>Pompa: <span class="text-success">Aktif</span></p>
+            <button class="btn btn-primary" onclick="toggleIrigasi()">
+              Matikan Pompa
+            </button>
+            <canvas id="irigasiChart" height="100" class="mt-3"></canvas>
+          </div>
+
+          <div class="card-custom mt-4">
+            <h6>🌤️ Cuaca Hari Ini</h6>
+            <p>Suhu Udara: <strong>30°C</strong></p>
+            <p>Kelembaban Udara: <strong>70%</strong></p>
+            <p>Intensitas Cahaya: <strong>Tinggi</strong></p>
+            <hr />
+            <h6>🌾 Prediksi Panen</h6>
+            <p>
+              Jagung diperkirakan siap panen dalam <strong>12 hari</strong>.
+            </p>
+          </div>
+
+          <div class="card-custom mt-4">
+            <h6>🤖 Rekomendasi AI</h6>
+            <p>
+              Tanah terdeteksi <strong>kering</strong>, aktifkan pompa selama 5
+              menit untuk menjaga kelembaban optimal.
+            </p>
+            <button class="btn btn-success">Aktifkan Pompa</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="chartModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="chartTitle">Grafik Sensor</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <canvas id="sensorChart" height="100"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let chartInstance;
+      let irigasiChart;
+
+      function loadChart(sensorName, dataValues, unit) {
+        const ctx = document.getElementById("sensorChart").getContext("2d");
+
+        if (chartInstance) chartInstance.destroy();
+
+        chartInstance = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: [
+              "Senin",
+              "Selasa",
+              "Rabu",
+              "Kamis",
+              "Jumat",
+              "Sabtu",
+              "Minggu",
+            ],
+            datasets: [
+              {
+                label: sensorName,
+                data: dataValues,
+                borderColor: "#1e3c72",
+                backgroundColor: "rgba(30,60,114,0.2)",
+                fill: true,
+                tension: 0.3,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: true } },
+            scales: {
+              y: { ticks: { callback: (val) => val + " " + unit } },
+            },
+          },
+        });
+        document.getElementById("chartTitle").innerText =
+          "Grafik " + sensorName;
+      }
+
+      function initIrigasiChart() {
+        const ctx = document.getElementById("irigasiChart").getContext("2d");
+        irigasiChart = new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00"],
+            datasets: [
+              {
+                label: "Debit Air (L/min)",
+                data: [10, 15, 12, 18, 14, 20],
+                backgroundColor: "rgba(30,144,255,0.6)",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: true } },
+          },
+        });
+      }
+
+      function toggleIrigasi() {
+        alert("Pompa berhasil dimatikan ✅");
+      }
+
+      window.onload = initIrigasiChart;
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
